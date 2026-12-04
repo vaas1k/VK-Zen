@@ -25,9 +25,14 @@ private fun postDisplayItemsBuilderMethod(firstParameter: String) = Fingerprint(
 
 // PostDisplayItemsBuilder.g (static helper returning ArrayList)
 internal object PostDisplayItemsBuilderGFingerprint : Fingerprint(
-    custom = { _, classDef -> classDef.sourceFile == "PostDisplayItemsBuilder.kt" },
-    returnType = "Ljava/util/ArrayList;",
-    parameters = listOf("L", NEWS_ENTRY, "L", "Ljava/lang/String;", "Ljava/lang/String;")
+    custom = { method, classDef ->
+        classDef.sourceFile == "PostDisplayItemsBuilder.kt" &&
+            method.parameterTypes.size >= 5 &&
+            method.parameterTypes[1].toString() == NEWS_ENTRY &&
+            method.parameterTypes[3].toString() == "Ljava/lang/String;" &&
+            method.parameterTypes[4].toString() == "Ljava/lang/String;"
+    },
+    returnType = "Ljava/util/ArrayList;"
 )
 
 // PostDisplayItemsBuilder.f (main entry point for building display items); its sibling with
@@ -81,16 +86,25 @@ internal val PostDisplayItemsBuilderPFingerprint =
 
 // PostDisplayItemsBuilder.a (Carousel recommendations builder)
 internal object PostDisplayItemsBuilderAFingerprint : Fingerprint(
-    custom = { _, classDef -> classDef.sourceFile == "PostDisplayItemsBuilder.kt" },
-    returnType = "V",
-    parameters = listOf("Ljava/util/ArrayList;", "Lcom/vk/dto/discover/carousel/Carousel;")
+    custom = { method, classDef ->
+        classDef.sourceFile == "PostDisplayItemsBuilder.kt" &&
+            method.parameterTypes.size == 2 &&
+            method.parameterTypes[0].toString() == "Ljava/util/ArrayList;" &&
+            method.parameterTypes[1].toString().endsWith("/Carousel;")
+    },
+    returnType = "V"
 )
 
 // PostDisplayItemsBuilder.k (Carousel recommendations builder)
 internal object PostDisplayItemsBuilderKFingerprint : Fingerprint(
-    custom = { _, classDef -> classDef.sourceFile == "PostDisplayItemsBuilder.kt" },
-    returnType = "V",
-    parameters = listOf("Z", "Lcom/vk/dto/discover/carousel/Carousel;", "Ljava/util/ArrayList;")
+    custom = { method, classDef ->
+        classDef.sourceFile == "PostDisplayItemsBuilder.kt" &&
+            method.parameterTypes.size == 3 &&
+            method.parameterTypes[0].toString() == "Z" &&
+            method.parameterTypes[1].toString().endsWith("/Carousel;") &&
+            method.parameterTypes[2].toString() == "Ljava/util/ArrayList;"
+    },
+    returnType = "V"
 )
 
 // NewsfeedItemAdsBlockDtoToNewsEntryMapper.a
@@ -313,7 +327,7 @@ val feedAdsPatch = bytecodePatch(
         }
 
         // Modern MVI newsfeed: suppress ChannelsRecommendations
-        PostDisplayItemsBuilderLFingerprint.method.apply {
+        PostDisplayItemsBuilderLFingerprint.methodOrNull?.apply {
             addInstructions(
                 0,
                 """
@@ -323,7 +337,7 @@ val feedAdsPatch = bytecodePatch(
         }
 
         // Modern MVI newsfeed: suppress GroupsSuggestions
-        PostDisplayItemsBuilderRFingerprint.method.apply {
+        PostDisplayItemsBuilderRFingerprint.methodOrNull?.apply {
             addInstructions(
                 0,
                 """
@@ -425,7 +439,7 @@ val feedAdsPatch = bytecodePatch(
         }
 
         // Suppress VideoSnippetAttachment item display (ad card under videos)
-        PostDisplayItemListExtKFingerprint.method.apply {
+        PostDisplayItemListExtKFingerprint.methodOrNull?.apply {
             addInstructions(
                 0,
                 """

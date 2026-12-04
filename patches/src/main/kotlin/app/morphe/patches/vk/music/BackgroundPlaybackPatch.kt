@@ -50,8 +50,13 @@ internal val BaseMusicRestrictionPopupDisplayerCFingerprint = basePopupDisplayer
 
 internal val BaseMusicRestrictionPopupDisplayerFFingerprint = basePopupDisplayerMethod()
 
-internal val BaseMusicRestrictionPopupDisplayerGFingerprint =
-    basePopupDisplayerMethod("Lcom/vk/dto/music/MusicDynamicRestriction;", "L")
+internal val BaseMusicRestrictionPopupDisplayerGFingerprint = Fingerprint(
+    custom = { method, classDef ->
+        classDef.isBasePopupDisplayer() &&
+            method.parameterTypes.firstOrNull()?.toString() == "Lcom/vk/dto/music/MusicDynamicRestriction;"
+    },
+    returnType = "V"
+)
 
 // Six parameters, their order changes between releases
 internal object BaseMusicRestrictionPopupDisplayerHFingerprint : Fingerprint(
@@ -63,8 +68,13 @@ internal object BaseMusicRestrictionPopupDisplayerHFingerprint : Fingerprint(
     returnType = "V"
 )
 
-internal val BaseMusicRestrictionPopupDisplayerIFingerprint =
-    basePopupDisplayerMethod("Lcom/vk/dto/music/MusicTrack;")
+internal val BaseMusicRestrictionPopupDisplayerIFingerprint = Fingerprint(
+    custom = { method, classDef ->
+        classDef.isBasePopupDisplayer() &&
+            method.parameterTypes.firstOrNull()?.toString() == "Lcom/vk/dto/music/MusicTrack;"
+    },
+    returnType = "V"
+)
 
 internal val BaseMusicRestrictionPopupDisplayerKFingerprint =
     basePopupDisplayerMethod("Ljava/lang/String;", LAUNCH_CONTEXT, "Ljava/lang/String;", POPUP_TYPE)

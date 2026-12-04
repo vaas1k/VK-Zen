@@ -241,7 +241,7 @@ val cloneAppPatch = resourcePatch(
 
         // Inject custom Zen launcher icons into the cloned APK
         try {
-            val cl = Thread.currentThread().contextClassLoader ?: object {}.javaClass.classLoader
+            val cl = object {}.javaClass.classLoader ?: Thread.currentThread().contextClassLoader
             val densities = listOf("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi")
             val iconNames = listOf("ic_launcher_background.png", "ic_launcher_foreground.png", "ic_launcher_round.png", "mp_launcher.png")
             for (d in densities) {

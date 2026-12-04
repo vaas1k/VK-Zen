@@ -48,7 +48,10 @@ internal object VideoAdvertisementsRepoDFingerprint : Fingerprint(
 internal object VideoAdLayoutAFingerprint : Fingerprint(
     definingClass = "Lcom/vk/libvideo/design/view/ad/VideoAdLayout;",
     returnType = "V",
-    parameters = listOf("L", "L", "L", "L", "L", "Lkotlin/Lazy;")
+    custom = { method, _ ->
+        method.name != "<init>" &&
+            method.parameterTypes.lastOrNull()?.toString() == "Lkotlin/Lazy;"
+    }
 )
 
 // VideoFileOld (com.vk.dto.common.VideoFileOld): ad getters
@@ -254,14 +257,15 @@ val videoAdsPatch = bytecodePatch(
         }
 
         // Prevent VideoAdLayout from showing ad overlays in video player
-        VideoAdLayoutAFingerprint.methodOrNull?.apply {
+        val adLayoutPatched = VideoAdLayoutAFingerprint.methodOrNull?.apply {
             addInstructions(
                 0,
                 """
                     return-void
                 """
             )
-        }
+        } != null
+        println("VideoAdsPatch: VideoAdLayout=${if (adLayoutPatched) "matched" else "MISS"}")
 
         // Return null for video file ad getters so player sees no attached ad streams
         VideoFileOldInstreamAdFingerprint.methodOrNull?.apply {

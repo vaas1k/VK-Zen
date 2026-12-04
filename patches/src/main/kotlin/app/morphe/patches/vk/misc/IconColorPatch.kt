@@ -78,7 +78,7 @@ private fun hsvToRgb(hue: Float, saturation: Float, value: Float): IntArray {
 // run in either order, so CloneAppPatch skips layers that already exist and this patch
 // ensures target directories are created before writing.
 private fun loadArtwork(relPath: String): ByteArray? {
-    val loader = Thread.currentThread().contextClassLoader ?: object {}.javaClass.classLoader
+    val loader = object {}.javaClass.classLoader ?: Thread.currentThread().contextClassLoader
     val stream = loader?.getResourceAsStream("zen_icons/$relPath")
         ?: loader?.getResourceAsStream("/zen_icons/$relPath")
         ?: return null

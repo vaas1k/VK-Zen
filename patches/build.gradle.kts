@@ -4,10 +4,10 @@ patches {
     about {
         name = "Patches Vk"
         description = "Patches for VKontakte (com.vkontakte.android)"
-        source = "https://github.com/PerfLite/VK-Zen"
+        source = "https://github.com/vaas1k/VK-Zen"
         author = "PerfLite"
         contact = "na"
-        website = "https://github.com/PerfLite/VK-Zen"
+        website = "https://github.com/vaas1k/VK-Zen"
         license = "GNU General Public License v3.0, with additional GPL section 7 requirements"
     }
 }
