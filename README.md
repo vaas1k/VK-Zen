@@ -27,11 +27,11 @@
 ## 🛡️ Проверка на вирусы
 
 <!-- AV_SCAN_START -->
-[![Jotti AV: 0/14 угроз](https://img.shields.io/badge/Jotti%20AV-0%2F14%20%D1%83%D0%B3%D1%80%D0%BE%D0%B7-brightgreen?style=flat-square)](https://virusscan.jotti.org/ru-RU/filescanjob/bdlxa8f8wa)
+[![Jotti AV: 0/14 угроз](https://img.shields.io/badge/Jotti%20AV-0%2F14%20%D1%83%D0%B3%D1%80%D0%BE%D0%B7-brightgreen?style=flat-square)](https://virusscan.jotti.org/ru-RU/filescanjob/1x5rkiodgm)
 
 | Файл | Релиз | Результат | Дата проверки | SHA-256 | Отчёт |
 |---|---|---|---|---|---|
-| `patches-1.5.0.mpp` | `v1.5.0` | Чисто (`0/14` угроз) | 25 декабря 2026 г. в 12:51:54 GMT+1 | `cc43d369c0b6c4fd1732289ae48576a84596739ffc99b70d38b8319e3b010bbd` | [Открыть отчёт на Jotti ↗](https://virusscan.jotti.org/ru-RU/filescanjob/bdlxa8f8wa) |
+| `patches-1.6.0.mpp` | `v1.6.0` | Чисто (`0/14` угроз) | 25 декабря 2026 г. в 21:46:57 GMT+1 | `9df00d05172248e5b4c995cef0e7f262d1f843c6be8d3df1cd2cfa56e0efe43d` | [Открыть отчёт на Jotti ↗](https://virusscan.jotti.org/ru-RU/filescanjob/1x5rkiodgm) |
 
 <details>
 <summary>Подробные результаты (14 антивирусов)</summary>
