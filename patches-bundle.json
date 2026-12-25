@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-25T11:55:00",
-  "description": "Патчи к VKontakte (com.vkontakte.android) для Morphe. Поддерживаются VK 10.2, 10.0, 8.201, 8.200 и 8.195. В v1.5.0 добавлен Hide messenger ads (скрытие рекламного баннера MAX и promo-link в мессенджере). Также из v1.4.0: сборка на Morphe 2.x (Gradle 9.9.4, software.morphe.patches 2.3.1, morphe-patcher 2.9.1), авторазворачивание сокращённых текстов (Expand Read More), скрытие рекламного баннера под видеоплеером (Video banner ad-block), снятие 30-минутного лимита на фоновое видео (Unlimited background video playback), фикс OK Tracer для клона (Fix Tracer manifest for clone), структурный ELF64-обход проверок подписи в libvkcore.so/libvkmedia.so, реклама в ленте/клипах/видео/музыке, фоновая музыка и кэш, настройка нижней панели, обход VPN-детекта, push-уведомления и перекраска иконки VK Zen.",
-  "download_url": "https://github.com/vaas1k/VK-Zen/releases/download/v1.5.0/patches-1.5.0.mpp",
+  "created_at": "2026-12-26T00:05:00",
+  "description": "Патчи к VKontakte (com.vkontakte.android) для Morphe. Поддерживаются VK 10.3, 10.2, 10.0, 8.201, 8.200 и 8.195. В v1.6.0 добавлена поддержка ВКонтакте 10.3. Также включены: Hide messenger ads (скрытие рекламного баннера MAX и promo-link в мессенджере), авторазворачивание сокращённых текстов (Expand Read More), скрытие рекламного баннера под видеоплеером (Video banner ad-block), снятие 30-минутного лимита на фоновое видео (Unlimited background video playback), фикс OK Tracer для клона (Fix Tracer manifest for clone), структурный ELF64-обход проверок подписи в libvkcore.so/libvkmedia.so, реклама в ленте/клипах/видео/музыке, фоновая музыка и кэш, настройка нижней панели, обход VPN-детекта, push-уведомления и перекраска иконки VK Zen.",
+  "download_url": "https://github.com/vaas1k/VK-Zen/releases/download/v1.6.0/patches-1.6.0.mpp",
   "signature_download_url": "",
-  "version": "1.5.0"
+  "version": "1.6.0"
 }
