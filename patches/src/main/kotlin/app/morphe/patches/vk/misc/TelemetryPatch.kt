@@ -29,22 +29,29 @@ internal object MyTrackerTrackEventWithMapFingerprint : Fingerprint(
 @Suppress("unused")
 val telemetryPatch = bytecodePatch(
     name = "Disable telemetry",
-    description = "Disables MyTracker analytics. VK's internal AppStartReporter / BaseAnalyticsSender are intentionally left intact because they carry notification-sync/heartbeat traffic (stubbing them made the unread badge stick and delayed message pushes)."
+    description = "Disables MyTracker analytics. VK's internal AppStartReporter / BaseAnalyticsSender are intentionally left intact because they carry notification-sync/heartbeat traffic (stubbing them made the unread badge stick and delayed message pushes).",
+    default = true
 ) {
     compatibleWith(COMPATIBILITY_VK)
 
     execute {
+        var matched = 0
         // Prevent MyTracker from initializing
-        MyTrackerInitFingerprint.method.apply {
+        MyTrackerInitFingerprint.methodOrNull?.apply {
             addInstructions(0, "return-void")
+            matched++
         }
 
         // Suppress MyTracker event reporting
-        MyTrackerTrackEventFingerprint.method.apply {
+        MyTrackerTrackEventFingerprint.methodOrNull?.apply {
             addInstructions(0, "return-void")
+            matched++
         }
-        MyTrackerTrackEventWithMapFingerprint.method.apply {
+        MyTrackerTrackEventWithMapFingerprint.methodOrNull?.apply {
             addInstructions(0, "return-void")
+            matched++
         }
+
+        println("TelemetryPatch: neutralized $matched/3 MyTracker method(s)")
     }
 }

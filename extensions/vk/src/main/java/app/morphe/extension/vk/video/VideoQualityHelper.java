@@ -44,6 +44,15 @@ public class VideoQualityHelper {
 
     private static final Pattern HEIGHT_PATTERN = Pattern.compile("height:\\s*(\\d+)");
 
+    // Overwritten at patch time with the resolved OneVideoPlayerQualityExt binary class/method name.
+    private static String qualityExtClassName() {
+        return null;
+    }
+
+    private static String qualityExtMethodName() {
+        return null;
+    }
+
     public static String getPreferredQualitySetting() {
         try {
             SharedPreferences prefs = NavigationFilter.getPrefs(null);
@@ -139,7 +148,9 @@ public class VideoQualityHelper {
 
             // 1. Exact match available
             if (availableHeights.contains(targetHeight)) {
-                Log.d(TAG, "Exact preferred quality match: " + targetHeight);
+                if (Log.isLoggable(TAG, Log.DEBUG)) {
+                    Log.d(TAG, "Exact preferred quality match: " + targetHeight);
+                }
                 return targetHeight;
             }
 
@@ -157,7 +168,9 @@ public class VideoQualityHelper {
             }
 
             if (best > 0) {
-                Log.d(TAG, "Applying preferred quality: " + best + " (target was: " + targetHeight + ")");
+                if (Log.isLoggable(TAG, Log.DEBUG)) {
+                    Log.d(TAG, "Applying preferred quality: " + best + " (target was: " + targetHeight + ")");
+                }
                 return best;
             }
         } catch (Throwable t) {
@@ -247,11 +260,26 @@ public class VideoQualityHelper {
                                     b0.invoke(player, proxyRef[0]);
                                 } catch (Throwable ignored) {}
 
-                                // Invoke OneVideoPlayerQualityExt.c(player, targetHeight)
-                                Class<?> extClass = Class.forName("xsna.ilg0", false, cl);
-                                Method cMethod = extClass.getMethod("c", player.getClass(), int.class);
-                                cMethod.invoke(null, player, targetHeight);
-                                Log.d(TAG, "Applied preferred quality on track load: " + targetHeight);
+                                String extClassName = qualityExtClassName();
+                                String extMethodName = qualityExtMethodName();
+                                if (extClassName != null && extMethodName != null) {
+                                    Class<?> extClass = Class.forName(extClassName, false, cl);
+                                    for (Method m : extClass.getDeclaredMethods()) {
+                                        Class<?>[] params = m.getParameterTypes();
+                                        if (extMethodName.equals(m.getName())
+                                                && java.lang.reflect.Modifier.isStatic(m.getModifiers())
+                                                && params.length == 2
+                                                && params[1] == int.class
+                                                && params[0].isInstance(player)) {
+                                            m.setAccessible(true);
+                                            m.invoke(null, player, targetHeight);
+                                            if (Log.isLoggable(TAG, Log.DEBUG)) {
+                                                Log.d(TAG, "Applied preferred quality on track load: " + targetHeight);
+                                            }
+                                            break;
+                                        }
+                                    }
+                                }
                             }
                         } catch (Throwable t) {
                             Log.e(TAG, "Error applying preferred quality in listener", t);
@@ -274,7 +302,9 @@ public class VideoQualityHelper {
 
             Method a0 = player.getClass().getMethod("a0", listenerClass);
             a0.invoke(player, proxy);
-            Log.d(TAG, "Registered track-ready listener for preferred quality " + targetHeight);
+            if (Log.isLoggable(TAG, Log.DEBUG)) {
+                Log.d(TAG, "Registered track-ready listener for preferred quality " + targetHeight);
+            }
         } catch (Throwable t) {
             Log.e(TAG, "Failed to attach track ready listener", t);
         }

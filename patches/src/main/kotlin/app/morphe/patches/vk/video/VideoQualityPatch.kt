@@ -33,17 +33,40 @@ val videoQualityPatch = bytecodePatch(
     extendWith("extensions/vk.mpe")
 
     execute {
-        OneVideoPlayerQualityExtCFingerprint.method.apply {
-            addInstructions(
+        val setterMethod = OneVideoPlayerQualityExtCFingerprint.methodOrNull
+        if (setterMethod != null) {
+            val extClassName = setterMethod.definingClass.removePrefix("L").removeSuffix(";").replace('/', '.')
+            val extMethodName = setterMethod.name
+
+            setterMethod.addInstructions(
                 0,
                 """
                     invoke-static { p0, p1 }, $EXTENSION_CLASS->getPreferredQuality(Ljava/lang/Object;I)I
                     move-result p1
                 """
             )
+
+            mutableClassDefBy(EXTENSION_CLASS).methods.apply {
+                firstOrNull { it.name == "qualityExtClassName" }?.addInstructions(
+                    0,
+                    """
+                        const-string v0, "$extClassName"
+                        return-object v0
+                    """
+                )
+                firstOrNull { it.name == "qualityExtMethodName" }?.addInstructions(
+                    0,
+                    """
+                        const-string v0, "$extMethodName"
+                        return-object v0
+                    """
+                )
+            }
+        } else {
+            println("WARNING: OneVideoPlayerQualityExt setter not found - preferred quality not applied")
         }
 
-        OneVideoPlayerQualityExtAFingerprint.method.apply {
+        OneVideoPlayerQualityExtAFingerprint.methodOrNull?.apply {
             addInstructions(
                 0,
                 """

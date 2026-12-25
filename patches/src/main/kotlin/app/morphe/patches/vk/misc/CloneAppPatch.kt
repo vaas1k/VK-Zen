@@ -4,20 +4,32 @@ import app.morphe.patcher.patch.Option
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.patch.stringOption
 import app.morphe.patches.vk.shared.Constants.COMPATIBILITY_VK
-import app.morphe.util.asSequence
-import app.morphe.util.findElementByAttributeValue
 import org.w3c.dom.Element
+import org.w3c.dom.Node
+import org.w3c.dom.NodeList
+
+private fun NodeList.asSequence(): Sequence<Node> =
+    (0 until length).asSequence().map { item(it) }
 
 private lateinit var packageNameOption: Option<String>
+
+/**
+ * Package the clone ends up with. [tracerManifestPatch] has to hardcode the same value into the
+ * bytecode, so the rule lives here once instead of being duplicated.
+ */
+internal fun clonedPackageName(originalPackageName: String): String {
+    val replacement = if (::packageNameOption.isInitialized) packageNameOption.value else null
+    return if (replacement != null && replacement != "Default") replacement else "$originalPackageName.morphe"
+}
 
 @Suppress("unused")
 val cloneAppPatch = resourcePatch(
     name = "Clone app",
-    description = "Changes the package name to com.vkontakte.morphe so VK can be installed side-by-side with official VK.",
+    description = "Changes the package name to com.vkontakte.android.morphe so VK can be installed side-by-side with official VK.",
     default = true
 ) {
     compatibleWith(COMPATIBILITY_VK)
-    dependsOn(nativePatch)
+    dependsOn(nativePatch, tracerManifestPatch)
 
     packageNameOption = stringOption(
         key = "packageName",
@@ -207,12 +219,12 @@ val cloneAppPatch = resourcePatch(
             }
         }
 
-        val valuesFiles = listOf(
-            "res/values/strings.xml",
-            "res/values-ru/strings.xml",
-            "res/values-ru-rRU/strings.xml"
-        )
-        for (vPath in valuesFiles) {
+        val valuesDirectories = get("res").listFiles { file ->
+            file.isDirectory && file.name.startsWith("values")
+        } ?: emptyArray()
+        for (valuesDirectory in valuesDirectories) {
+            val vPath = "res/${valuesDirectory.name}/strings.xml"
+            if (!get(vPath).exists()) continue
             try {
                 document(vPath).use { document ->
                     val children = document.documentElement.childNodes
@@ -220,12 +232,14 @@ val cloneAppPatch = resourcePatch(
                         val node = children.item(i) as? Element ?: continue
                         val nodeName = node.getAttribute("name")
                         if (nodeName in providerStringResources) {
-                            val authority = node.textContent
-                            node.textContent = if (authority.startsWith("$packageName.")) {
+                            val authority = node.textContent.trim()
+                            val newAuthority = if (authority.startsWith("$packageName.")) {
                                 authority.replaceFirst(packageName, newPackageName)
                             } else {
                                 "${newPackageName}_$authority"
                             }
+                            node.textContent = newAuthority
+                            println("CloneAppPatch: $vPath/$nodeName: $authority -> $newAuthority")
                         } else if (nodeName == "vk_account_manager_id") {
                             node.textContent = "com.vkontakte.account.morphe"
                         } else if (nodeName == "app_name") {

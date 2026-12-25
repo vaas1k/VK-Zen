@@ -66,77 +66,49 @@ val securityPatch = bytecodePatch(
 
     execute {
         // Prevent IllegalStateException: Illegal access when opening user profile
-        AuthBridgeIllegalAccessFingerprint.method.apply {
-            addInstructions(
-                0,
-                """
-                    return-void
-                """
-            )
-        }
+        val authMatched = AuthBridgeIllegalAccessFingerprint.methodOrNull?.apply {
+            addInstructions(0, "return-void")
+        } != null
 
         // Return true for official package check
-        BuildInfoIsOfficialFingerprint.method.apply {
-            addInstructions(
-                0,
-                """
-                    const/4 v0, 0x1
-                    return v0
-                """
-            )
-        }
+        val buildInfoMatched = BuildInfoIsOfficialFingerprint.methodOrNull?.apply {
+            addInstructions(0, "const/4 v0, 0x1\nreturn v0")
+        } != null
 
         // Disable HijackingAppsTask (background scanner for modified VK apps)
-        HijackingAppsTaskFingerprint.method.apply {
-            addInstructions(
-                0,
-                """
-                    const/4 v0, 0x0
-                    return-object v0
-                """
-            )
-        }
+        val hijackingTaskMatched = HijackingAppsTaskFingerprint.methodOrNull?.apply {
+            addInstructions(0, "const/4 v0, 0x0\nreturn-object v0")
+        } != null
 
         // Disable HijackingAppsNotification.Companion.a (showing "Dangerous app found" notification)
-        HijackingAppsNotificationShowFingerprint.method.apply {
-            addInstructions(
-                0,
-                """
-                    return-void
-                """
-            )
-        }
+        val hijackingShowMatched = HijackingAppsNotificationShowFingerprint.methodOrNull?.apply {
+            addInstructions(0, "return-void")
+        } != null
 
         // Disable HijackingAppsNotification.o (building "Dangerous app found" notification)
-        HijackingAppsNotificationOFingerprint.method.apply {
-            addInstructions(
-                0,
-                """
-                    return-void
-                """
-            )
-        }
+        val hijackingBuildMatched = HijackingAppsNotificationOFingerprint.methodOrNull?.apply {
+            addInstructions(0, "return-void")
+        } != null
 
         // Fake DeviceState.isVpnConnected() to always return false
-        DeviceStateIsVpnFingerprint.method.apply {
-            addInstructions(
-                0,
-                """
-                    const/4 v0, 0x0
-                    return v0
-                """
-            )
-        }
+        val vpnMatched = DeviceStateIsVpnFingerprint.methodOrNull?.apply {
+            addInstructions(0, "const/4 v0, 0x0\nreturn v0")
+        } != null
 
         // Disable MusicVpnSnackbarManager.a (showing "Disconnect VPN" snackbar in Music)
-        MusicVpnSnackbarManagerShowFingerprint.method.apply {
-            addInstructions(
-                0,
-                """
-                    return-void
-                """
-            )
-        }
+        val musicVpnMatched = MusicVpnSnackbarManagerShowFingerprint.methodOrNull?.apply {
+            addInstructions(0, "return-void")
+        } != null
+
+        println(
+            "SecurityPatch: AuthBridge=${if (authMatched) "matched" else "MISS"}, " +
+                "BuildInfo=${if (buildInfoMatched) "matched" else "MISS"}, " +
+                "HijackingTask=${if (hijackingTaskMatched) "matched" else "MISS"}, " +
+                "HijackingShow=${if (hijackingShowMatched) "matched" else "MISS"}, " +
+                "HijackingBuild=${if (hijackingBuildMatched) "matched" else "MISS"}, " +
+                "DeviceState=${if (vpnMatched) "matched" else "MISS"}, " +
+                "MusicVpnSnackbar=${if (musicVpnMatched) "matched" else "MISS"}"
+        )
     }
 }
 

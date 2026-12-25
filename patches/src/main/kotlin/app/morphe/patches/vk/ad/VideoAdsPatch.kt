@@ -188,7 +188,9 @@ internal object TrapBannerDelegateCFingerprint : Fingerprint(
     custom = { method, classDef ->
         classDef.sourceFile == "TrapBannerDelegate.kt" &&
         method.name == "c" &&
-        method.returnType == "Z"
+        method.returnType == "Z" &&
+        method.parameterTypes.size == 1 &&
+        method.parameterTypes[0].toString() != "Landroidx/compose/runtime/a;"
     },
     returnType = "Z"
 )
@@ -374,7 +376,8 @@ val videoAdsPatch = bytecodePatch(
                 """
             )
         }
-BackgroundRestrictionProviderBFingerprint.methodOrNull?.apply {
+
+        BackgroundRestrictionProviderBFingerprint.methodOrNull?.apply {
             addInstructions(
                 0,
                 """
